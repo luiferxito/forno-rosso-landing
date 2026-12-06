@@ -1,0 +1,46 @@
+/* ==========================================================================
+   FORNO ROSSO — Fallback sin JavaScript
+   --------------------------------------------------------------------------
+   El menú móvil depende de JS para abrir/cerrar. Si JS está desactivado, se
+   muestra la navegación completa y se oculta el botón hamburguesa.
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav-links {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    width: 100%;
+    padding: 8px 0 12px;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .nav-links li {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav-links li a {
+    padding: 6px 0;
+  }
+
+  .nav-links .nav-cta {
+    margin-top: 6px;
+  }
+}
