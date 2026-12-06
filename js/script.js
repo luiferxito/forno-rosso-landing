@@ -118,12 +118,27 @@
     toastTimer = setTimeout(hideToast, TOAST_DURATION);
   }
 
-  function setFormStatus(message, isSuccess = false) {
+  function setFormStatus(message, isSuccess = false, actionUrl = "") {
     const status = $("#form-message");
     if (!status) return;
 
     status.textContent = message;
     status.classList.toggle("success", isSuccess);
+    status.classList.remove("is-animated");
+
+    if (message && !prefersReducedMotion()) {
+      void status.offsetWidth;
+      status.classList.add("is-animated");
+    }
+
+    if (actionUrl && /^https:\/\/wa\.me\/\d+/.test(actionUrl)) {
+      const link = document.createElement("a");
+      link.href = actionUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Abrir WhatsApp ↗";
+      status.appendChild(link);
+    }
   }
 
   function markFieldValidity(field, isValid) {
@@ -158,13 +173,23 @@
       // El estado del formulario también queda actualizado para cuando el
       // usuario llegue a la sección de pedido.
       setFormStatus(NOT_CONFIGURED_MESSAGE, false);
-      return false;
+      return { opened: false, blocked: false, url: "" };
     }
 
     const number = normalizeWhatsAppNumber(WHATSAPP_NUMBER);
     const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    return true;
+    const popup = window.open(url, "_blank", "noopener,noreferrer");
+
+    if (!popup) {
+      const blockedMsg = "El navegador bloqueó la ventana emergente. Usa el enlace directo:";
+      setFormStatus(blockedMsg, false, url);
+      if (source === "floating") {
+        showToast("No pudimos abrir WhatsApp automáticamente. Usa el enlace en la sección de pedido.");
+      }
+      return { opened: false, blocked: true, url };
+    }
+
+    return { opened: true, blocked: false, url };
   }
 
   /* ========================================================================
@@ -238,19 +263,93 @@
 
     const update = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 8);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
+      header.style.setProperty("--scroll-progress", progress.toFixed(4));
       ticking = false;
     };
 
+    const requestUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(update);
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate, { passive: true });
+  }
+
+  function initActiveNav() {
+    const links = $$("#nav-links a[href^='#']");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+
+    const sectionPairs = links
+      .map((link) => {
+        const id = link.getAttribute("href");
+        const section = id && id.length > 1 ? $(id) : null;
+        return section ? { link, section } : null;
+      })
+      .filter(Boolean);
+
+    if (!sectionPairs.length) return;
+
+    const setActive = (activeSection) => {
+      sectionPairs.forEach(({ link, section }) => {
+        const isCurrent = section === activeSection;
+        if (!link.classList.contains("nav-cta")) {
+          link.classList.toggle("is-active", isCurrent);
+        }
+        if (isCurrent) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const visibleSections = new Set();
+
+    const syncFromScroll = () => {
+      if (window.scrollY < 140) {
+        setActive(null);
+        return;
+      }
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActive(sectionPairs[sectionPairs.length - 1].section);
+        return;
+      }
+      const current = sectionPairs.find(({ section }) =>
+        visibleSections.has(section)
+      );
+      if (current) {
+        setActive(current.section);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleSections.add(entry.target);
+          } else {
+            visibleSections.delete(entry.target);
+          }
+        });
+        syncFromScroll();
       },
-      { passive: true }
+      {
+        rootMargin: "-28% 0px -55% 0px",
+        threshold: 0
+      }
     );
+
+    sectionPairs.forEach(({ section }) => observer.observe(section));
+    window.addEventListener("scroll", syncFromScroll, { passive: true });
   }
 
   /* ========================================================================
@@ -275,8 +374,13 @@
         if (option) {
           select.value = option.value || option.text;
           select.dispatchEvent(new Event("change", { bubbles: true }));
+          select.classList.remove("is-prefilled");
+          if (!prefersReducedMotion()) {
+            void select.offsetWidth;
+          }
           select.classList.add("is-prefilled");
           window.setTimeout(() => select.classList.remove("is-prefilled"), 1400);
+          showToast(`${product} lista para tu pedido.`);
         }
 
         orderSection.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
@@ -289,16 +393,26 @@
      07. Validación y envío del formulario
      ======================================================================== */
 
-  function buildOrderMessage({ name, phone, product, details }) {
+  function buildOrderMessage({ name, phone, product, size, quantity, details }) {
+    const isMenuInquiry = product === "Quiero consultar el menú";
     return [
       "¡Hola, Forno Rosso! Quiero consultar/realizar un pedido.",
       `Nombre: ${name}`,
       `Teléfono: ${phone}`,
       `Producto: ${product}`,
+      !isMenuInquiry && size ? `Tamaño: ${size}` : "",
+      !isMenuInquiry && quantity ? `Cantidad: ${quantity}` : "",
       details ? `Detalles: ${details}` : ""
     ]
       .filter(Boolean)
       .join("\n");
+  }
+
+  function isSelectOptionValue(select, value) {
+    if (!select || !value) return false;
+    return Array.from(select.options).some(
+      (option) => option.value !== "" && option.value === value
+    );
   }
 
   function initOrderForm() {
@@ -309,10 +423,21 @@
       name: form.elements.name,
       phone: form.elements.phone,
       product: form.elements.product,
+      size: form.elements.size,
+      quantity: form.elements.quantity,
       details: form.elements.details
     };
 
-    if (!fields.name || !fields.phone || !fields.product || !fields.details) return;
+    if (
+      !fields.name ||
+      !fields.phone ||
+      !fields.product ||
+      !fields.size ||
+      !fields.quantity ||
+      !fields.details
+    ) {
+      return;
+    }
 
     // Al corregir un campo, se retira el estado de error inmediatamente.
     form.addEventListener("input", (event) => {
@@ -333,19 +458,32 @@
       const name = sanitizeText(fields.name.value, 80);
       const phone = sanitizeText(fields.phone.value, 24);
       const product = sanitizeText(fields.product.value, 80);
+      const size = sanitizeText(fields.size.value, 40);
+      const parsedQty = Number.parseInt(fields.quantity.value, 10);
       const details = sanitizeText(fields.details.value, 300);
 
       clearFieldErrors(form);
 
       const nameIsValid = name.length >= 2;
       const phoneIsValid = isValidPhone(phone);
-      const productIsValid = product.length > 0;
+      const productIsValid = isSelectOptionValue(fields.product, product);
+      const sizeIsValid = isSelectOptionValue(fields.size, size);
+      const quantityIsValid =
+        Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10;
 
       markFieldValidity(fields.name, nameIsValid);
       markFieldValidity(fields.phone, phoneIsValid);
       markFieldValidity(fields.product, productIsValid);
+      markFieldValidity(fields.size, sizeIsValid);
+      markFieldValidity(fields.quantity, quantityIsValid);
 
-      if (!nameIsValid || !phoneIsValid || !productIsValid) {
+      if (
+        !nameIsValid ||
+        !phoneIsValid ||
+        !productIsValid ||
+        !sizeIsValid ||
+        !quantityIsValid
+      ) {
         const errors = [];
         if (!nameIsValid) errors.push("tu nombre (mínimo 2 caracteres)");
         if (!phoneIsValid) {
@@ -354,19 +492,47 @@
           );
         }
         if (!productIsValid) errors.push("el producto que deseas");
+        if (!sizeIsValid) errors.push("el tamaño");
+        if (!quantityIsValid) errors.push("una cantidad entre 1 y 10");
 
         setFormStatus(`Revisa ${errors.join(", ")}.`, false);
 
+        if (!prefersReducedMotion()) {
+          [
+            [fields.name, nameIsValid],
+            [fields.phone, phoneIsValid],
+            [fields.product, productIsValid],
+            [fields.size, sizeIsValid],
+            [fields.quantity, quantityIsValid]
+          ].forEach(([field, valid]) => {
+            if (valid) return;
+            field.classList.remove("is-shaking");
+            void field.offsetWidth;
+            field.classList.add("is-shaking");
+            window.setTimeout(() => field.classList.remove("is-shaking"), 340);
+          });
+        }
+
         if (!nameIsValid) fields.name.focus();
         else if (!phoneIsValid) fields.phone.focus();
-        else fields.product.focus();
+        else if (!productIsValid) fields.product.focus();
+        else if (!sizeIsValid) fields.size.focus();
+        else fields.quantity.focus();
 
         return;
       }
 
-      const message = buildOrderMessage({ name, phone, product, details });
+      const message = buildOrderMessage({
+        name,
+        phone,
+        product,
+        size,
+        quantity: parsedQty,
+        details
+      });
 
-      if (openWhatsApp(message, "form")) {
+      const result = openWhatsApp(message, "form");
+      if (result.opened) {
         setFormStatus("Preparando tu mensaje de WhatsApp…", true);
       }
     });
@@ -402,6 +568,7 @@
 
     const showAll = () => {
       targets.forEach((element) => {
+        element.style.removeProperty("--reveal-delay");
         element.classList.add("reveal", "is-visible");
       });
     };
@@ -416,8 +583,12 @@
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
+        const intersecting = entries.filter((entry) => entry.isIntersecting);
+        if (!intersecting.length) return;
+
+        intersecting.forEach((entry, index) => {
+          const delayMs = intersecting.length > 1 ? Math.min(index, 5) * 85 : 0;
+          entry.target.style.setProperty("--reveal-delay", `${delayMs}ms`);
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         });
@@ -455,13 +626,69 @@
     }
   }
 
+  function initImageFallbacks() {
+    $$("img").forEach((img) => {
+      if (img.complete && img.naturalWidth === 0) {
+        img.classList.add("is-broken");
+        return;
+      }
+      img.addEventListener(
+        "error",
+        () => {
+          img.classList.add("is-broken");
+        },
+        { once: true }
+      );
+    });
+  }
+
+  function initHeroParallax() {
+    const hero = $(".hero");
+    if (!hero) return;
+
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      if (prefersReducedMotion()) {
+        hero.style.setProperty("--hero-parallax", "0px");
+        return;
+      }
+      const limit = hero.offsetHeight + 120;
+      if (window.scrollY > limit) return;
+      const offset = Math.min(Math.max(window.scrollY * 0.18, 0), 90);
+      hero.style.setProperty("--hero-parallax", `${offset.toFixed(1)}px`);
+    };
+
+    update();
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      },
+      { passive: true }
+    );
+
+    const handleMotionChange = () => update();
+    if (typeof reducedMotion.addEventListener === "function") {
+      reducedMotion.addEventListener("change", handleMotionChange);
+    } else {
+      reducedMotion.addListener(handleMotionChange);
+    }
+  }
+
   function init() {
     initMobileMenu();
     initHeaderState();
+    initActiveNav();
+    initHeroParallax();
     initProductButtons();
     initOrderForm();
     initFloatingWhatsApp();
     initScrollReveal();
+    initImageFallbacks();
     initFooterYear();
   }
 

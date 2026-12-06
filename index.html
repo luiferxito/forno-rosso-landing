@@ -9,15 +9,31 @@
   <meta name="theme-color" content="#171717">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta property="og:title" content="Forno Rosso | El sabor que reúne momentos">
-  <meta property="og:description" content="Descubre nuestras pizzas artesanales y pide fácilmente por WhatsApp.">
+  <meta property="og:description" content="Descubre nuestras pizzas artesanales, ingredientes frescos y realiza tu pedido fácilmente por WhatsApp.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forno Rosso">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Forno Rosso | Pizzería artesanal">
+  <meta name="twitter:description" content="Pizzas artesanales recién horneadas y pedidos directos por WhatsApp.">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80">
   <title>Forno Rosso | Pizzería artesanal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85" fetchpriority="high">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80" imagesrcset="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85 1400w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85 2000w" imagesizes="100vw" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Forno Rosso",
+    "description": "Pizzería artesanal con ingredientes frescos y sabores para compartir.",
+    "servesCuisine": "Pizza artesanal",
+    "priceRange": "$$"
+  }
+  </script>
   <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -44,6 +60,7 @@
 
   <main id="contenido">
     <section class="hero" id="inicio">
+      <img class="hero-bg" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85" srcset="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85 1400w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85 2000w" sizes="100vw" alt="" aria-hidden="true" fetchpriority="high" decoding="async" width="2000" height="1333">
       <div class="hero-shade"></div>
       <div class="container hero-content">
         <p class="eyebrow"><span></span> HECHA CON PASIÓN, SERVIDA CALIENTE</p>
@@ -164,10 +181,30 @@
           <label for="customer-product">¿Qué se te antoja?</label>
           <select id="customer-product" name="product" required>
             <option value="">Selecciona una opción</option>
-            <option>Pepperoni clásica</option><option>Margarita</option><option>La de la casa</option><option>Verde viva</option><option>Cuatro quesos</option><option>Festín familiar</option><option>Quiero consultar el menú</option>
+            <option value="Pepperoni clásica">Pepperoni clásica — $28.000</option>
+            <option value="Margarita">Margarita — $25.000</option>
+            <option value="La de la casa">La de la casa — $32.000</option>
+            <option value="Verde viva">Verde viva — $29.000</option>
+            <option value="Cuatro quesos">Cuatro quesos — $33.000</option>
+            <option value="Festín familiar">Festín familiar — $45.000</option>
+            <option value="Quiero consultar el menú">Quiero consultar el menú</option>
           </select>
+          <div class="order-row">
+            <div>
+              <label for="customer-size">Tamaño</label>
+              <select id="customer-size" name="size" required>
+                <option value="Personal">Personal (25 cm)</option>
+                <option value="Mediana" selected>Mediana (32 cm)</option>
+                <option value="Grande">Grande (40 cm)</option>
+              </select>
+            </div>
+            <div>
+              <label for="customer-quantity">Cantidad</label>
+              <input id="customer-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="10" value="1" required>
+            </div>
+          </div>
           <label for="customer-details">Detalles adicionales <span>(opcional)</span></label>
-          <textarea id="customer-details" name="details" rows="3" maxlength="300" placeholder="Cantidad, dirección o alguna indicación..."></textarea>
+          <textarea id="customer-details" name="details" rows="3" maxlength="300" placeholder="Dirección, adiciones o alguna indicación..."></textarea>
           <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
           <button class="button button-primary form-submit" type="submit">Enviar pedido por WhatsApp <span aria-hidden="true">↗</span></button>
           <small>Al continuar, WhatsApp se abrirá para que revises y envíes el mensaje.</small>
