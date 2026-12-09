@@ -652,7 +652,7 @@
     const showAll = () => {
       targets.forEach((element) => {
         element.style.removeProperty("--reveal-delay");
-        element.classList.add("reveal", "is-visible");
+        element.classList.add("reveal", "is-visible", "reveal-done");
       });
     };
 
@@ -661,31 +661,110 @@
       return;
     }
 
+    const pending = new Set(targets);
     targets.forEach((element) => element.classList.add("reveal"));
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const intersecting = entries.filter((entry) => entry.isIntersecting);
-        if (!intersecting.length) return;
+    let observer = null;
 
-        intersecting.forEach((entry, index) => {
-          const delayMs = intersecting.length > 1 ? Math.min(index, 5) * 85 : 0;
-          entry.target.style.setProperty("--reveal-delay", `${delayMs}ms`);
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
+    const finalizeReveal = (element, delayMs) => {
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        element.style.removeProperty("--reveal-delay");
+        element.classList.add("reveal-done");
+      };
+
+      const onEnd = (event) => {
+        if (event.target !== element) return;
+        element.removeEventListener("transitionend", onEnd);
+        done();
+      };
+
+      element.addEventListener("transitionend", onEnd);
+      window.setTimeout(done, delayMs + 950);
+    };
+
+    const revealBatch = (elements) => {
+      if (!elements.length) return;
+
+      elements.forEach((element, index) => {
+        if (!pending.has(element)) return;
+        pending.delete(element);
+
+        const attrDelay = Number.parseInt(element.dataset.revealDelay ?? "", 10);
+        const stepIndex = Number.isInteger(attrDelay) ? attrDelay : index;
+        const delayMs = elements.length > 1 ? Math.min(Math.max(stepIndex, 0), 5) * 75 : 0;
+
+        element.style.setProperty("--reveal-delay", `${delayMs}ms`);
+        element.classList.add("is-visible");
+        observer?.unobserve(element);
+        finalizeReveal(element, delayMs);
+      });
+
+      if (pending.size === 0) {
+        cleanupListeners();
+      }
+    };
+
+    const revealVisibleFallback = () => {
+      if (pending.size === 0) return;
+      const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+      const toReveal = [];
+
+      pending.forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= viewHeight - 8) {
+          toReveal.push(element);
+        }
+      });
+
+      revealBatch(toReveal);
+    };
+
+    let scrollTicking = false;
+    const onScrollOrResize = () => {
+      if (scrollTicking || pending.size === 0) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        scrollTicking = false;
+        revealVisibleFallback();
+      });
+    };
+
+    const cleanupListeners = () => {
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("hashchange", onScrollOrResize);
+    };
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        const intersecting = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => entry.target);
+        revealBatch(intersecting);
       },
       {
-        threshold: 0.12,
-        rootMargin: "0px 0px -40px 0px"
+        threshold: 0.04,
+        rootMargin: "0px 0px -12px 0px"
       }
     );
 
-    targets.forEach((element) => observer.observe(element));
+    window.requestAnimationFrame(() => {
+      targets.forEach((element) => observer.observe(element));
+      revealVisibleFallback();
+    });
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("hashchange", onScrollOrResize);
 
     reducedMotion.addEventListener?.("change", (event) => {
       if (!event.matches) return;
-      observer.disconnect();
+      observer?.disconnect();
+      cleanupListeners();
+      pending.clear();
       showAll();
     });
   }
