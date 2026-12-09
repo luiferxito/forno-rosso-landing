@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Forno Rosso: pizzas artesanales, ingredientes frescos y sabores para compartir. Explora nuestro menú y realiza tu pedido por WhatsApp.">
   <meta name="theme-color" content="#171717">
@@ -12,15 +12,15 @@
   <meta property="og:description" content="Descubre nuestras pizzas artesanales, ingredientes frescos y realiza tu pedido fácilmente por WhatsApp.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Forno Rosso">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80">
+  <meta property="og:image" content="img/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Forno Rosso | Pizzería artesanal">
   <meta name="twitter:description" content="Pizzas artesanales recién horneadas y pedidos directos por WhatsApp.">
-  <meta name="twitter:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80">
+  <meta name="twitter:image" content="img/hero.webp">
   <title>Forno Rosso | Pizzería artesanal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80" imagesrcset="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85 1400w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85 2000w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" href="img/hero.webp" imagesrcset="img/hero-800.webp 800w, img/hero.webp 1600w" imagesizes="100vw" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
@@ -60,7 +60,7 @@
 
   <main id="contenido">
     <section class="hero" id="inicio">
-      <img class="hero-bg" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85" srcset="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=85 1400w, https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85 2000w" sizes="100vw" alt="" aria-hidden="true" fetchpriority="high" decoding="async" width="2000" height="1333">
+      <img class="hero-bg" src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero.webp 1600w" sizes="100vw" alt="Pizza artesanal recién horneada en horno de piedra" fetchpriority="high" decoding="async" width="1600" height="900">
       <div class="hero-shade"></div>
       <div class="container hero-content">
         <p class="eyebrow"><span></span> HECHA CON PASIÓN, SERVIDA CALIENTE</p>
@@ -78,7 +78,7 @@
     <section class="intro section-pad" id="nosotros">
       <div class="container intro-grid">
         <div class="intro-photo" data-reveal="left">
-          <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=1000&q=80" alt="Pizza artesanal recién horneada con queso y albahaca" loading="lazy" decoding="async" width="900" height="1100">
+          <img src="img/nosotros.webp" alt="Pizza artesanal de masa madre recién horneada con mozzarella y albahaca fresca" loading="lazy" decoding="async" width="800" height="960">
           <div class="photo-stamp"><strong>100%</strong><span>AMOR POR<br>LA PIZZA</span></div>
         </div>
         <div class="intro-copy" data-reveal="right">
@@ -99,27 +99,27 @@
         </div>
         <div class="menu-grid">
           <article class="pizza-card" data-reveal="up" data-reveal-delay="0">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80" alt="Pizza clásica de pepperoni" loading="lazy" decoding="async" width="600" height="430"><span class="tag">FAVORITA</span></div>
+            <div class="pizza-image"><img src="img/pizza-01.webp" alt="Pizza Pepperoni clásica con mozzarella fundida, salsa de tomate y pepperoni dorado" loading="lazy" decoding="async" width="800" height="600"><span class="tag">FAVORITA</span></div>
             <div class="pizza-info"><div class="pizza-title"><h3>Pepperoni clásica</h3><strong>$28.000</strong></div><p>Salsa de tomate, mozzarella y pepperoni.</p><button class="order-link" type="button" data-product="Pepperoni clásica">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
           <article class="pizza-card" data-reveal="up" data-reveal-delay="1">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=800&q=80" alt="Pizza margarita con tomate y albahaca" loading="lazy" decoding="async" width="600" height="430"></div>
+            <div class="pizza-image"><img src="img/pizza-02.webp" alt="Pizza Margarita artesanal con mozzarella fresca, tomate y hojas de albahaca" loading="lazy" decoding="async" width="800" height="600"></div>
             <div class="pizza-info"><div class="pizza-title"><h3>Margarita</h3><strong>$25.000</strong></div><p>Mozzarella, tomate fresco y albahaca.</p><button class="order-link" type="button" data-product="Margarita">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
           <article class="pizza-card" data-reveal="up" data-reveal-delay="2">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80" alt="Pizza de varios ingredientes recién horneada" loading="lazy" decoding="async" width="600" height="430"></div>
+            <div class="pizza-image"><img src="img/pizza-03.webp" alt="Pizza La de la casa con jamón, champiñones, pimentón y mozzarella gratinada" loading="lazy" decoding="async" width="800" height="600"></div>
             <div class="pizza-info"><div class="pizza-title"><h3>La de la casa</h3><strong>$32.000</strong></div><p>Jamón, champiñones, pimentón y mozzarella.</p><button class="order-link" type="button" data-product="La de la casa">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
           <article class="pizza-card" data-reveal="up" data-reveal-delay="0">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=800&q=80" alt="Pizza vegetariana con vegetales frescos" loading="lazy" decoding="async" width="600" height="430"></div>
+            <div class="pizza-image"><img src="img/pizza-04.webp" alt="Pizza vegetariana Verde viva con champiñones, aceitunas, pimentón y rúgula fresca" loading="lazy" decoding="async" width="800" height="600"></div>
             <div class="pizza-info"><div class="pizza-title"><h3>Verde viva</h3><strong>$29.000</strong></div><p>Champiñones, aceitunas, pimentón y rúgula.</p><button class="order-link" type="button" data-product="Verde viva">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
           <article class="pizza-card" data-reveal="up" data-reveal-delay="1">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=800&q=80" alt="Pizza de queso fundido" loading="lazy" decoding="async" width="600" height="430"></div>
+            <div class="pizza-image"><img src="img/pizza-05.webp" alt="Pizza Cuatro quesos con mezcla cremosa de quesos fundidos y bordes dorados" loading="lazy" decoding="async" width="800" height="600"></div>
             <div class="pizza-info"><div class="pizza-title"><h3>Cuatro quesos</h3><strong>$33.000</strong></div><p>Mezcla cremosa de cuatro quesos seleccionados.</p><button class="order-link" type="button" data-product="Cuatro quesos">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
           <article class="pizza-card" data-reveal="up" data-reveal-delay="2">
-            <div class="pizza-image"><img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=800&q=80" alt="Pizza familiar para compartir" loading="lazy" decoding="async" width="600" height="430"></div>
+            <div class="pizza-image"><img src="img/pizza-06.webp" alt="Pizza Festín familiar tamaño grande recién salida del horno para compartir" loading="lazy" decoding="async" width="800" height="600"></div>
             <div class="pizza-info"><div class="pizza-title"><h3>Festín familiar</h3><strong>$45.000</strong></div><p>Tamaño grande para compartir, con sabores a elección.</p><button class="order-link" type="button" data-product="Festín familiar">Pedir esta pizza <span aria-hidden="true">↗</span></button></div>
           </article>
         </div>
@@ -141,7 +141,7 @@
     <section class="promo-section section-pad" id="promocion">
       <div class="container promo-box" data-reveal="zoom">
         <div class="promo-copy"><p class="eyebrow">UN PLAN DELICIOSO</p><h2>La noche sabe<br><em>mejor con pizza.</em></h2><p>Arma tu plan para compartir. Consulta por WhatsApp las promociones y disponibilidad del día.</p><a class="button button-light" href="#pedido">Quiero mi promo <span aria-hidden="true">→</span></a><small>* Promoción conceptual. Las condiciones deben ser definidas por el negocio.</small></div>
-        <div class="promo-image"><img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=1000&q=80" alt="Pizza artesanal para compartir" loading="lazy" decoding="async" width="900" height="900"><span class="promo-seal" aria-hidden="true">BUEN<br>SABOR<br>♡</span></div>
+        <div class="promo-image"><img src="img/promo.webp" alt="Pizza artesanal caliente servida para compartir en promoción nocturna" loading="lazy" decoding="async" width="800" height="800"><span class="promo-seal" aria-hidden="true">BUEN<br>SABOR<br>♡</span></div>
       </div>
     </section>
 
@@ -149,10 +149,10 @@
       <div class="container">
         <div class="section-heading" data-reveal="up"><div><p class="eyebrow eyebrow-dark">UN FESTÍN PARA LOS OJOS</p><h2>Momentos <em>Forno Rosso.</em></h2></div><p>Una muestra del ambiente y los sabores que inspiran nuestra pizzería.</p></div>
         <div class="gallery-grid">
-          <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Pizza recién horneada con ingredientes variados" loading="lazy" decoding="async" width="700" height="700" data-reveal="zoom" data-reveal-delay="0">
-          <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=900&q=80" alt="Detalle de pizza artesanal" loading="lazy" decoding="async" width="700" height="700" data-reveal="zoom" data-reveal-delay="1">
-          <img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=900&q=80" alt="Pizza margarita con albahaca" loading="lazy" decoding="async" width="700" height="700" data-reveal="zoom" data-reveal-delay="2">
-          <img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=900&q=80" alt="Pizza familiar lista para compartir" loading="lazy" decoding="async" width="700" height="700" data-reveal="zoom" data-reveal-delay="3">
+          <img src="img/galeria-01.webp" alt="Pizza artesanal recién horneada con bordes crujientes e ingredientes variados" loading="lazy" decoding="async" width="600" height="600" data-reveal="zoom" data-reveal-delay="0">
+          <img src="img/galeria-02.webp" alt="Detalle de masa fermentada y queso burbujeante al salir del horno" loading="lazy" decoding="async" width="600" height="600" data-reveal="zoom" data-reveal-delay="1">
+          <img src="img/galeria-03.webp" alt="Porciones de pizza Margarita artesanal con hojas frescas de albahaca" loading="lazy" decoding="async" width="600" height="600" data-reveal="zoom" data-reveal-delay="2">
+          <img src="img/galeria-04.webp" alt="Pizza familiar lista para compartir sobre tabla de madera en Forno Rosso" loading="lazy" decoding="async" width="600" height="600" data-reveal="zoom" data-reveal-delay="3">
         </div>
       </div>
     </section>
@@ -161,9 +161,9 @@
       <div class="container">
         <div class="center-heading" data-reveal="up"><p class="eyebrow eyebrow-dark">PALABRAS QUE INSPIRAN</p><h2>Lo que dirían <em>nuestros clientes.</em></h2><p class="review-note">Ejemplos ficticios de diseño; no representan opiniones reales.</p></div>
         <div class="review-grid">
-          <blockquote data-reveal="up" data-reveal-delay="0"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“La combinación de sabores y la presentación hacen que quieras volver por otra.”</p><footer>— Valentina R. <span>Testimonio ficticio</span></footer></blockquote>
-          <blockquote data-reveal="up" data-reveal-delay="1"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“Una buena opción para compartir una noche diferente con amigos.”</p><footer>— Andrés M. <span>Testimonio ficticio</span></footer></blockquote>
-          <blockquote data-reveal="up" data-reveal-delay="2"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“Me encanta poder revisar el menú y hacer mi pedido de manera sencilla.”</p><footer>— Camila P. <span>Testimonio ficticio</span></footer></blockquote>
+          <blockquote data-reveal="up" data-reveal-delay="0"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“La combinación de sabores y la presentación hacen que quieras volver por otra.”</p><footer>— Valentina R. <span>(Testimonio ficticio)</span></footer></blockquote>
+          <blockquote data-reveal="up" data-reveal-delay="1"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“Una buena opción para compartir una noche diferente con amigos.”</p><footer>— Andrés M. <span>(Testimonio ficticio)</span></footer></blockquote>
+          <blockquote data-reveal="up" data-reveal-delay="2"><div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div><p>“Me encanta poder revisar el menú y hacer mi pedido de manera sencilla.”</p><footer>— Camila P. <span>(Testimonio ficticio)</span></footer></blockquote>
         </div>
       </div>
     </section>
@@ -214,12 +214,12 @@
 
     <section class="contact-section section-pad" id="contacto">
       <div class="container contact-grid">
-        <div data-reveal="left"><p class="eyebrow eyebrow-dark">ENCUÉNTRANOS</p><h2>Siempre hay un motivo<br>para <em>compartir.</em></h2><p>Estos datos son campos de ejemplo que deben reemplazarse por la información autorizada del negocio antes de publicar.</p></div>
+        <div data-reveal="left"><p class="eyebrow eyebrow-dark">ENCUÉNTRANOS</p><h2>Siempre hay un motivo<br>para <em>compartir.</em></h2><p>Información de contacto de muestra; reemplázala por los datos comerciales autorizados del establecimiento antes de publicar.</p></div>
         <div class="contact-details" data-reveal="right">
-          <div><span aria-hidden="true">📍</span><p><b>Ubicación</b><br>Agregar dirección real del establecimiento</p></div>
-          <div><span aria-hidden="true">◷</span><p><b>Horario</b><br>Definir días y horarios de atención</p></div>
-          <div><span aria-hidden="true">☎</span><p><b>Teléfono / WhatsApp</b><br>Configurar número comercial autorizado</p></div>
-          <div><span aria-hidden="true">◎</span><p><b>Redes sociales</b><br>Agregar enlaces oficiales de Instagram y Facebook</p></div>
+          <div><span aria-hidden="true">📍</span><p><b>Ubicación</b><br>Calle 85 #14-28, Zona Gourmet (Muestra)</p></div>
+          <div><span aria-hidden="true">◷</span><p><b>Horario</b><br>Mar–Jue: 12:00 m. – 10:00 p. m.<br>Vie–Dom: 12:00 m. – 11:30 p. m.</p></div>
+          <div><span aria-hidden="true">☎</span><p><b>Teléfono / WhatsApp</b><br><a href="tel:+573001234567">+57 300 123 4567</a> (Muestra)</p></div>
+          <div><span aria-hidden="true">◎</span><p><b>Redes sociales</b><br><a href="https://instagram.com/fornorosso" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://facebook.com/fornorosso" target="_blank" rel="noopener noreferrer">Facebook</a></p></div>
         </div>
       </div>
     </section>
@@ -229,9 +229,15 @@
     <div class="container footer-main">
       <a class="brand brand-footer" href="#inicio"><span class="brand-mark">FR</span><span>FORNO <b>ROSSO</b><small>PIZZERÍA ARTESANAL</small></span></a>
       <p>El sabor que reúne momentos.</p>
-      <a class="back-top" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+      <div class="footer-actions">
+        <nav class="footer-social" aria-label="Redes sociales">
+          <a href="https://instagram.com/fornorosso" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://facebook.com/fornorosso" target="_blank" rel="noopener noreferrer">Facebook</a>
+        </nav>
+        <a class="back-top" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
-    <div class="container footer-bottom"><span>© <span id="year"></span> Forno Rosso. Todos los derechos reservados.</span><span>Concepto académico de Landing Page.</span></div>
+    <div class="container footer-bottom"><span>© <span id="year">2026</span> Forno Rosso. Todos los derechos reservados.</span><span>Concepto académico de Landing Page.</span></div>
   </footer>
 
   <a class="floating-whatsapp" id="floating-whatsapp" href="#pedido" aria-label="Contactar por WhatsApp">

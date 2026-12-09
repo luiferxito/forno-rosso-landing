@@ -1,79 +1,110 @@
-# Forno Rosso — Landing Page
+# Forno Rosso — Artisanal Pizzeria Landing Page
 
-Landing page académica para una pizzería ficticia. Construida con **HTML5, CSS3 y JavaScript vanilla**, sin frameworks, sin dependencias de build ni backend.
+Static promotional landing page and direct WhatsApp ordering experience for **Forno Rosso**, designed to showcase the brand story, signature menu, promotions, gallery, and customer testimonials with zero client-side frameworks or database overhead.
 
-## Estructura
+## Commercial Objective
+
+- **Lead & Order Conversion:** Streamline customer discovery from hero and menu cards directly into a pre-filled WhatsApp order flow (`https://wa.me/<NUMBER>?text=...`).
+- **Performance & Accessibility:** Deliver fast First Contentful Paint via local optimized WebP assets, strict HTML/CSS/JS separation, WCAG AA contrast, and full keyboard navigation.
+- **Zero-Friction Hosting:** Deploy cleanly on Railway with automatic Bun or Node runtime support.
+
+---
+
+## Tech Stack
+
+- **Markup:** Semantic HTML5 (`index.html`, Schema.org JSON-LD, OpenGraph/Twitter meta tags, CSP policy)
+- **Styling:** Modular CSS3 (`css/styles.css` with design tokens, CSS Grid/Flexbox, `aspect-ratio` layout stability, `prefers-reduced-motion` support, plus `css/noscript.css` fallback)
+- **Client Logic:** Vanilla ES6+ JavaScript (`js/script.js` — accessible mobile drawer with `Escape` & focus trap, inline form validation, URL-encoded WhatsApp serialization, `IntersectionObserver` scroll reveals)
+- **Server Runtime:** Express 5 static server (`server.js`) compatible with both **Node.js** and **Bun**
+
+## Directory Structure
 
 ```text
 forno-rosso-landing/
-├── index.html          Estructura semántica, contenido y carga de fuentes
-├── favicon.svg         Icono local de la pestaña
+├── index.html            # Main semantic landing page
+├── favicon.svg           # Brand vector favicon
+├── server.js             # Express server (0.0.0.0:PORT, MIME headers, 404 fallback)
+├── package.json          # Bun/Node-compatible scripts & Express dependency
+├── bun.lock              # Lockfile for deterministic installs
+├── metadata.json         # App metadata
 ├── css/
-│   ├── styles.css      Tokens, componentes, animaciones y media queries
-│   └── noscript.css    Fallback de navegación cuando JS está desactivado
+│   ├── styles.css        # Design tokens, layout, components, animations, media queries
+│   └── noscript.css      # Navigation fallback when JavaScript is disabled
 ├── js/
-│   └── script.js       Menú móvil, scroll reveal, pedido y WhatsApp
+│   └── script.js         # Mobile drawer, inline validation, WhatsApp integration
+├── img/
+│   ├── hero.webp         # Hero background (1600x900)
+│   ├── hero-800.webp     # Responsive hero variant (800x450)
+│   ├── nosotros.webp     # Brand story feature image (800x960)
+│   ├── pizza-01..06.webp # Six menu product images (800x600)
+│   ├── promo.webp        # Promotional offer image (800x800)
+│   └── galeria-01..04.webp # Gallery square tiles (600x600)
 └── README.md
 ```
 
-Las fotografías se cargan desde Unsplash mediante URLs optimizadas (`auto=format`, tamaño y calidad definidos). No hay carpeta `img/` local: si se migra a producción, conviene alojar versiones WebP/AVIF propias.
+---
 
-## Cómo ejecutar
+## Local Setup
 
-Abre `index.html` directamente en el navegador o levanta un servidor local:
+### Prerequisites
+
+- **Node.js** `>= 18` or **Bun** `>= 1.1`
+
+### Install & Run
 
 ```bash
-python -m http.server 4173
+# Using npm / Node.js
+npm install
+npm start
+
+# Or using Bun
+bun install
+bun run start
 ```
 
-Luego visita `http://localhost:4173`.
+Open `http://localhost:3000` in your browser.
 
-## Configuración antes de publicar
+### Available Scripts
 
-1. En `js/script.js`, reemplaza `57XXXXXXXXXX` por el número comercial autorizado.
-   - Formato recomendado: indicativo de país + número, solo dígitos.
-   - Ejemplos: `573001234567` (Colombia), `5215512345678` (México), `34600123456` (España).
-   - La validación acepta cualquier indicativo internacional de 8 a 15 dígitos.
-2. Sustituye ubicación, horario, teléfono y redes sociales de ejemplo en `index.html`.
-3. Verifica y actualiza precios, tamaños, disponibilidad y condiciones de promociones.
-4. Los testimonios son ficticios y están marcados como ejemplos; reemplázalos solo por reseñas reales autorizadas.
-5. Revisa las condiciones de uso de Unsplash y, para producción, aloja las imágenes en el dominio del negocio.
-6. Prueba el formulario y el botón flotante desde móvil y escritorio.
+| Script | Purpose |
+| :--- | :--- |
+| `npm start` / `bun run start` | Starts `server.js` using Node.js or Bun automatically |
+| `npm run dev` | Starts `server.js` directly with Node.js |
+| `npm run build` | Validates server/client JS syntax (`node --check`) |
+| `npm run lint` | Runs syntax checks on `server.js` and `js/script.js` |
 
-## Funcionalidades
+---
 
-- Navegación responsive con menú móvil accesible (apertura/cierre suave, `Escape`, clic fuera y `aria-expanded`).
-- Fallback sin JavaScript: `css/noscript.css` muestra la navegación completa y oculta el botón hamburguesa.
-- Secciones: inicio, nosotros, menú con seis productos, beneficios, promoción, galería, testimonios, pedido y contacto.
-- Botones de producto que precargan el formulario, resaltan la selección y llevan el foco al nombre.
-- Validación de nombre, teléfono y producto con mensajes claros y `aria-invalid`.
-  - El teléfono admite `+`, espacios, paréntesis, puntos y guiones, pero exige entre **8 y 15 dígitos** reales.
-- Generación del mensaje y apertura de WhatsApp (`wa.me`) sin backend.
-- Si `WHATSAPP_NUMBER` sigue siendo el placeholder, se muestra un aviso visible y no se abre una URL inválida.
-- Animaciones de entrada con `IntersectionObserver` y clases CSS (sin saltos de layout).
-- Soporte completo de `prefers-reduced-motion: reduce`.
+## Railway Deployment
 
-## Accesibilidad
+This repository is configured for **zero-config Railway deployment** (Railpack / Nixpacks):
 
-- `skip-link` para saltar al contenido principal.
-- Landmarks semánticos (`header`, `nav`, `main`, `section`, `footer`), jerarquía de encabezados y textos alternativos.
-- Atributos ARIA en el menú móvil, estrellas de valoración y regiones de estado (`role="status"`, `aria-live`).
-- Foco visible global y contraste de foco adaptado a fondos claros y oscuros.
-- Objetivos táctiles de al menos 44 px en controles clave (menú, scroll cue y WhatsApp flotante).
-- Formularios con `label`, `autocomplete`, `inputmode` y ayudas descriptivas.
+1. Push the repository to GitHub and connect it to a new Railway service.
+2. Railway automatically installs dependencies (`bun install` or `npm install`) and executes `start` from `package.json`.
+3. `server.js` binds strictly to host `0.0.0.0` and reads `process.env.PORT || 3000`, matching Railway's dynamically injected `PORT` environment variable.
+4. Optional environment variable:
+   - `ENFORCE_FRAME_DENY=true` — adds `X-Frame-Options: DENY` response header when running outside embedded preview iframes.
 
-## Animaciones
+### Pre-Launch Configuration Checklist
 
-- **Hero:** entrada escalonada con `heroFadeUp`.
-- **Scroll reveal:** `data-reveal="up|left|right|zoom"` y `data-reveal-delay="0..3"`; el JS añade `.reveal` solo si hay `IntersectionObserver` y el usuario no pidió movimiento reducido.
-- **Microinteracciones:** elevación de tarjetas, zoom de imágenes, sello giratorio y pulso del botón flotante.
-- Los efectos *hover* se limitan a dispositivos con puntero fino; en táctil se usan estados `:active` discretos.
-- Con `prefers-reduced-motion: reduce` se desactivan animaciones, transiciones, parallax y desplazamientos.
+- Update `WHATSAPP_NUMBER` in `js/script.js` with the authorized E.164 business phone number (digits only, e.g., `573001234567`).
+- Replace sample address, hours, phone, prices, and fictional testimonials (`(Testimonio ficticio)`) in `index.html` with verified business details.
 
-## Seguridad y alcance
+---
 
-- Sin base de datos, autenticación, pagos, panel administrativo ni claves API.
-- `Content-Security-Policy` y `Referrer-Policy` en `index.html`.
-- Sanitización de entradas, límites `maxlength` y apertura segura de enlaces (`noopener,noreferrer`).
-- Para despliegue, refuerza las cabeceras HTTP: `X-Frame-Options: DENY` o `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` y `Strict-Transport-Security`.
-- No publiques datos personales o credenciales sin autorización. Precios, datos comerciales y reseñas son contenido demostrativo.
+## Live Railway URL
+
+> **Production URL:** `https://<your-service-name>.up.railway.app` *(replace with your deployed Railway domain)*
+
+---
+
+## AI Model Comparison (OpenCode Evaluation)
+
+| Dimension | Model 1 | Model 2 |
+| :--- | :--- | :--- |
+| **Model Identifier** | `<Model 1 Name / Version>` | `<Model 2 Name / Version>` |
+| **HTML/CSS Layout Fidelity** | _TBD_ | _TBD_ |
+| **JS Accessibility & Validation** | _TBD_ | _TBD_ |
+| **Asset & Performance Optimization** | _TBD_ | _TBD_ |
+| **Deployment Readiness (Railway)** | _TBD_ | _TBD_ |
+| **Overall Notes** | _TBD_ | _TBD_ |

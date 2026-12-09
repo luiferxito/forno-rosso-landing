@@ -1,17 +1,17 @@
 /* ==========================================================================
-   FORNO ROSSO — LÓGICA DE LA LANDING
+   FORNO ROSSO — LÓGICA INTERACTIVA (ES6+ VANILLA)
    --------------------------------------------------------------------------
    Módulos:
    01. Configuración y utilidades
    02. Avisos (toast y estado del formulario)
-   03. WhatsApp
-   04. Menú móvil
-   05. Header al hacer scroll
-   06. Selección de producto
-   07. Validación y envío del formulario
+   03. WhatsApp (serialización de URL y apertura segura)
+   04. Menú móvil accesible (teclado, Escape y gestión de foco)
+   05. Header al hacer scroll y navegación activa
+   06. Selección de producto desde tarjetas del menú
+   07. Validación inline y envío del formulario de pedido
    08. Botón flotante de WhatsApp
-   09. Animaciones de entrada (IntersectionObserver)
-   10. Año del footer e inicialización
+   09. Animaciones de entrada (IntersectionObserver) y parallax
+   10. Imágenes, año del footer e inicialización
    ========================================================================== */
 
 (() => {
@@ -21,14 +21,13 @@
      01. Configuración y utilidades
      ======================================================================== */
 
-  // Reemplaza este valor por el número comercial autorizado.
-  // Formato recomendado: indicativo de país + número, solo dígitos.
-  // Ejemplos válidos: 573001234567 (Colombia), 5215512345678 (México), 34600123456 (España).
-  const WHATSAPP_NUMBER = "57XXXXXXXXXX";
-
+  // Número comercial de WhatsApp en formato internacional sin "+" (E.164).
+  const WHATSAPP_NUMBER = "573001234567";
   const MIN_PHONE_DIGITS = 8;
   const MAX_PHONE_DIGITS = 15;
+  const MAX_DETAILS_LENGTH = 300;
   const TOAST_DURATION = 5200;
+
   const MOBILE_NAV_QUERY = "(max-width: 860px)";
   const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -40,85 +39,64 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  /**
-   * Limpia texto libre: quita caracteres de control, colapsa espacios y limita
-   * la longitud para que nunca se genere un mensaje desproporcionado.
-   */
-  function sanitizeText(value, maxLength) {
-    return String(value ?? "")
+  const sanitizeText = (value, maxLength) =>
+    String(value ?? "")
       .replace(/[\u0000-\u001F\u007F]/g, " ")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, maxLength);
-  }
 
-  /** Deja sólo dígitos: acepta “+”, espacios, paréntesis, puntos y guiones. */
-  function normalizeWhatsAppNumber(value) {
-    return String(value ?? "").replace(/[\s()+.\-]/g, "");
-  }
+  const normalizeWhatsAppNumber = (value) =>
+    String(value ?? "").replace(/[\s()+.\-]/g, "");
 
-  /**
-   * Acepta cualquier indicativo internacional válido (E.164 sin “+”):
-   * entre 8 y 15 dígitos y sin empezar por cero. El placeholder “X” falla.
-   */
-  function isWhatsAppConfigured() {
+  const isWhatsAppConfigured = () => {
     const number = normalizeWhatsAppNumber(WHATSAPP_NUMBER);
-    return !/[X]/i.test(number) && /^[1-9]\d{7,14}$/.test(number);
-  }
+    return !/X/i.test(number) && /^[1-9]\d{7,14}$/.test(number);
+  };
 
-  /**
-   * Valida un teléfono “humano”: permite +, espacios, paréntesis, puntos y
-   * guiones, pero exige una cantidad real de dígitos (8–15).
-   */
-  function isValidPhone(phone) {
+  const isValidPhone = (phone) => {
     const raw = String(phone ?? "").trim();
     if (!/^\+?[\d\s().\-]+$/.test(raw)) return false;
 
     const digits = raw.replace(/\D/g, "");
-    if (digits.length < MIN_PHONE_DIGITS || digits.length > MAX_PHONE_DIGITS) return false;
+    if (digits.length < MIN_PHONE_DIGITS || digits.length > MAX_PHONE_DIGITS) {
+      return false;
+    }
 
-    // Evita cadenas como “00000000”, que pasan el conteo pero no son reales.
     return /[1-9]/.test(digits);
-  }
+  };
 
-  function getScrollBehavior() {
-    return reducedMotion.matches ? "auto" : "smooth";
-  }
+  const prefersReducedMotion = () => reducedMotion.matches;
 
-  function prefersReducedMotion() {
-    return reducedMotion.matches;
-  }
+  const getScrollBehavior = () => (prefersReducedMotion() ? "auto" : "smooth");
 
   /* ========================================================================
      02. Avisos: toast visible y estado del formulario
      ======================================================================== */
 
-  function hideToast() {
+  const hideToast = () => {
     const toast = $("#toast-notice");
     if (!toast) return;
     toast.hidden = true;
-    if (toastTimer) {
-      clearTimeout(toastTimer);
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
       toastTimer = null;
     }
-  }
+  };
 
-  /**
-   * Muestra un aviso fijo y visible incluso si el formulario está fuera de
-   * pantalla. Se anuncia mediante role="status" + aria-live="polite".
-   */
-  function showToast(message) {
+  const showToast = (message) => {
     const toast = $("#toast-notice");
-    if (!toast) return;
+    if (!toast || !message) return;
 
-    if (toastTimer) clearTimeout(toastTimer);
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
+    }
     toast.hidden = false;
     toast.textContent = message;
+    toastTimer = window.setTimeout(hideToast, TOAST_DURATION);
+  };
 
-    toastTimer = setTimeout(hideToast, TOAST_DURATION);
-  }
-
-  function setFormStatus(message, isSuccess = false, actionUrl = "") {
+  const setFormStatus = (message, isSuccess = false, actionUrl = "") => {
     const status = $("#form-message");
     if (!status) return;
 
@@ -131,28 +109,15 @@
       status.classList.add("is-animated");
     }
 
-    if (actionUrl && /^https:\/\/wa\.me\/\d+/.test(actionUrl)) {
+    if (actionUrl && /^https:\/\/wa\.me\/\d+\?text=/.test(actionUrl)) {
       const link = document.createElement("a");
       link.href = actionUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Abrir WhatsApp ↗";
+      link.textContent = "Abrir en WhatsApp ↗";
       status.appendChild(link);
     }
-  }
-
-  function markFieldValidity(field, isValid) {
-    if (!field) return;
-    if (isValid) {
-      field.removeAttribute("aria-invalid");
-    } else {
-      field.setAttribute("aria-invalid", "true");
-    }
-  }
-
-  function clearFieldErrors(form) {
-    $$("[aria-invalid]", form).forEach((field) => field.removeAttribute("aria-invalid"));
-  }
+  };
 
   /* ========================================================================
      03. WhatsApp
@@ -161,39 +126,44 @@
   const NOT_CONFIGURED_MESSAGE =
     "El WhatsApp del negocio aún no está configurado. Reemplaza WHATSAPP_NUMBER en js/script.js por el número comercial autorizado.";
 
-  /**
-   * Abre WhatsApp con el mensaje indicado. Si el número sigue siendo el
-   * placeholder, muestra un aviso visible (toast) y devuelve false.
-   */
-  function openWhatsApp(message, source = "form") {
-    if (!isWhatsAppConfigured()) {
-      if (source === "floating") {
-        showToast(NOT_CONFIGURED_MESSAGE);
-      }
-      // El estado del formulario también queda actualizado para cuando el
-      // usuario llegue a la sección de pedido.
+  const buildWhatsAppUrl = (message) => {
+    if (!isWhatsAppConfigured()) return "";
+    const number = normalizeWhatsAppNumber(WHATSAPP_NUMBER);
+    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  };
+
+  const openWhatsApp = (message, source = "form") => {
+    const url = buildWhatsAppUrl(message);
+    if (!url) {
+      if (source === "floating") showToast(NOT_CONFIGURED_MESSAGE);
       setFormStatus(NOT_CONFIGURED_MESSAGE, false);
       return { opened: false, blocked: false, url: "" };
     }
 
-    const number = normalizeWhatsAppNumber(WHATSAPP_NUMBER);
-    const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-    const popup = window.open(url, "_blank", "noopener,noreferrer");
+    let popup = null;
+    try {
+      popup = window.open(url, "_blank", "noopener,noreferrer");
+    } catch {
+      popup = null;
+    }
 
     if (!popup) {
-      const blockedMsg = "El navegador bloqueó la ventana emergente. Usa el enlace directo:";
-      setFormStatus(blockedMsg, false, url);
+      setFormStatus(
+        "No pudimos abrir la pestaña automáticamente. Continúa aquí:",
+        false,
+        url
+      );
       if (source === "floating") {
-        showToast("No pudimos abrir WhatsApp automáticamente. Usa el enlace en la sección de pedido.");
+        showToast("Usa el enlace en la sección de pedido para abrir WhatsApp.");
       }
       return { opened: false, blocked: true, url };
     }
 
     return { opened: true, blocked: false, url };
-  }
+  };
 
   /* ========================================================================
-     04. Menú móvil
+     04. Menú móvil accesible (Escape, foco y trap dentro del drawer)
      ======================================================================== */
 
   function initMobileMenu() {
@@ -201,58 +171,87 @@
     const nav = $("#nav-links");
     if (!toggle || !nav) return;
 
-    const setMenuState = (isOpen, { returnFocus = false } = {}) => {
-      toggle.setAttribute("aria-expanded", String(isOpen));
-      toggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
-      nav.classList.toggle("open", isOpen);
+    const menuLinks = $$("a", nav);
+    const isMenuOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
-      if (!isOpen && returnFocus) toggle.focus();
+    const setMenuState = (open, { moveFocusIntoNav = false, returnFocus = false } = {}) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      nav.classList.toggle("open", open);
+
+      if (open && moveFocusIntoNav && menuLinks.length > 0) {
+        void nav.offsetWidth;
+        menuLinks[0].focus();
+      } else if (!open && returnFocus) {
+        toggle.focus();
+      }
     };
 
     const closeMenu = ({ returnFocus = false } = {}) => {
+      if (!isMenuOpen()) return;
       setMenuState(false, { returnFocus });
     };
 
-    toggle.addEventListener("click", () => {
-      const isOpen = toggle.getAttribute("aria-expanded") === "true";
-      setMenuState(!isOpen);
+    toggle.addEventListener("click", (event) => {
+      const nextOpen = !isMenuOpen();
+      const triggeredByKeyboard = event.detail === 0;
+      setMenuState(nextOpen, {
+        moveFocusIntoNav: nextOpen && triggeredByKeyboard && mobileNavQuery.matches,
+        returnFocus: false
+      });
     });
 
-    $$("a", nav).forEach((link) => {
+    menuLinks.forEach((link) => {
       link.addEventListener("click", () => closeMenu());
     });
 
-    // Cerrar al tocar fuera del panel.
     document.addEventListener("pointerdown", (event) => {
-      if (toggle.getAttribute("aria-expanded") !== "true") return;
+      if (!isMenuOpen()) return;
       if (nav.contains(event.target) || toggle.contains(event.target)) return;
       closeMenu();
     });
 
-    // Escape cierra el menú y devuelve el foco al botón.
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (toggle.getAttribute("aria-expanded") === "true") {
-        closeMenu({ returnFocus: true });
-      } else {
-        hideToast();
+      if (event.key === "Escape") {
+        if (isMenuOpen()) {
+          event.preventDefault();
+          closeMenu({ returnFocus: true });
+        } else {
+          hideToast();
+        }
+        return;
+      }
+
+      if (
+        event.key !== "Tab" ||
+        !isMenuOpen() ||
+        !mobileNavQuery.matches ||
+        menuLinks.length === 0
+      ) {
+        return;
+      }
+
+      const focusable = [toggle, ...menuLinks];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !nav.contains(active) && active !== toggle)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
       }
     });
 
-    // Si se pasa a escritorio con el menú abierto, se restablece.
-    const handleViewportChange = (event) => {
+    mobileNavQuery.addEventListener?.("change", (event) => {
       if (!event.matches) closeMenu();
-    };
-
-    if (typeof mobileNavQuery.addEventListener === "function") {
-      mobileNavQuery.addEventListener("change", handleViewportChange);
-    } else {
-      mobileNavQuery.addListener(handleViewportChange);
-    }
+    });
   }
 
   /* ========================================================================
-     05. Header al hacer scroll
+     05. Header al hacer scroll y navegación activa
      ======================================================================== */
 
   function initHeaderState() {
@@ -287,8 +286,9 @@
 
     const sectionPairs = links
       .map((link) => {
-        const id = link.getAttribute("href");
-        const section = id && id.length > 1 ? $(id) : null;
+        const href = link.getAttribute("href");
+        const targetId = href && href.length > 1 ? href.slice(1) : "";
+        const section = targetId ? document.getElementById(targetId) : null;
         return section ? { link, section } : null;
       })
       .filter(Boolean);
@@ -316,6 +316,7 @@
         setActive(null);
         return;
       }
+
       const atBottom =
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 24;
@@ -323,6 +324,7 @@
         setActive(sectionPairs[sectionPairs.length - 1].section);
         return;
       }
+
       const current = sectionPairs.find(({ section }) =>
         visibleSections.has(section)
       );
@@ -364,7 +366,7 @@
 
     $$("[data-product]").forEach((button) => {
       button.addEventListener("click", () => {
-        const product = (button.dataset.product || "").trim();
+        const product = sanitizeText(button.dataset.product, 80);
         if (!product) return;
 
         const option = Array.from(select.options).find(
@@ -390,30 +392,32 @@
   }
 
   /* ========================================================================
-     07. Validación y envío del formulario
+     07. Validación inline y envío del formulario
      ======================================================================== */
 
-  function buildOrderMessage({ name, phone, product, size, quantity, details }) {
+  const buildOrderMessage = ({ name, phone, product, size, quantity, details }) => {
     const isMenuInquiry = product === "Quiero consultar el menú";
     return [
       "¡Hola, Forno Rosso! Quiero consultar/realizar un pedido.",
       `Nombre: ${name}`,
       `Teléfono: ${phone}`,
-      `Producto: ${product}`,
+      `Pedido: ${product}`,
       !isMenuInquiry && size ? `Tamaño: ${size}` : "",
       !isMenuInquiry && quantity ? `Cantidad: ${quantity}` : "",
       details ? `Detalles: ${details}` : ""
     ]
       .filter(Boolean)
       .join("\n");
-  }
+  };
 
-  function isSelectOptionValue(select, value) {
-    if (!select || !value) return false;
-    return Array.from(select.options).some(
-      (option) => option.value !== "" && option.value === value
+  const isSelectOptionValue = (select, value) =>
+    Boolean(
+      select &&
+        value &&
+        Array.from(select.options).some(
+          (option) => option.value !== "" && option.value === value
+        )
     );
-  }
 
   function initOrderForm() {
     const form = $("#order-form");
@@ -428,112 +432,186 @@
       details: form.elements.details
     };
 
-    if (
-      !fields.name ||
-      !fields.phone ||
-      !fields.product ||
-      !fields.size ||
-      !fields.quantity ||
-      !fields.details
-    ) {
-      return;
-    }
+    const allFields = Object.values(fields);
+    if (allFields.some((field) => !field)) return;
 
-    // Al corregir un campo, se retira el estado de error inmediatamente.
-    form.addEventListener("input", (event) => {
-      if (event.target.matches("input, select, textarea")) {
-        event.target.removeAttribute("aria-invalid");
+    const errorSlots = new Map();
+
+    allFields.forEach((field) => {
+      const errorId = `${field.id}-error`;
+      let errorEl = document.getElementById(errorId);
+      if (!errorEl) {
+        errorEl = document.createElement("p");
+        errorEl.id = errorId;
+        errorEl.className = "field-error";
+        errorEl.hidden = true;
+
+        const hintEl =
+          field === fields.phone ? document.getElementById("phone-hint") : null;
+        const anchor = hintEl ?? field;
+        anchor.insertAdjacentElement("afterend", errorEl);
       }
+
+      const describedBy = (field.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!describedBy.includes(errorId)) {
+        describedBy.push(errorId);
+        field.setAttribute("aria-describedby", describedBy.join(" "));
+      }
+
+      errorSlots.set(field, errorEl);
     });
 
-    form.addEventListener("change", (event) => {
-      if (event.target.matches("input, select, textarea")) {
-        event.target.removeAttribute("aria-invalid");
+    const validateField = (field) => {
+      switch (field) {
+        case fields.name: {
+          const value = sanitizeText(field.value, 80);
+          return value.length >= 2
+            ? { valid: true, message: "", value }
+            : {
+                valid: false,
+                message: "Ingresa tu nombre (mínimo 2 caracteres).",
+                value
+              };
+        }
+        case fields.phone: {
+          const value = sanitizeText(field.value, 24);
+          return isValidPhone(value)
+            ? { valid: true, message: "", value }
+            : {
+                valid: false,
+                message: `Ingresa un teléfono válido (${MIN_PHONE_DIGITS} a ${MAX_PHONE_DIGITS} dígitos).`,
+                value
+              };
+        }
+        case fields.product: {
+          const value = sanitizeText(field.value, 80);
+          return isSelectOptionValue(field, value)
+            ? { valid: true, message: "", value }
+            : {
+                valid: false,
+                message: "Selecciona una pizza o consulta del menú.",
+                value
+              };
+        }
+        case fields.size: {
+          const value = sanitizeText(field.value, 40);
+          return isSelectOptionValue(field, value)
+            ? { valid: true, message: "", value }
+            : {
+                valid: false,
+                message: "Selecciona un tamaño válido.",
+                value
+              };
+        }
+        case fields.quantity: {
+          const parsed = Number.parseInt(field.value, 10);
+          return Number.isInteger(parsed) && parsed >= 1 && parsed <= 10
+            ? { valid: true, message: "", value: parsed }
+            : {
+                valid: false,
+                message: "Ingresa una cantidad entre 1 y 10.",
+                value: parsed
+              };
+        }
+        case fields.details: {
+          const rawLength = String(field.value ?? "").trim().length;
+          const value = sanitizeText(field.value, MAX_DETAILS_LENGTH);
+          return rawLength <= MAX_DETAILS_LENGTH
+            ? { valid: true, message: "", value }
+            : {
+                valid: false,
+                message: `Máximo ${MAX_DETAILS_LENGTH} caracteres en detalles.`,
+                value
+              };
+        }
+        default:
+          return { valid: true, message: "", value: "" };
       }
-    });
+    };
+
+    const renderFieldState = (field, { valid, message }, { shake = false } = {}) => {
+      const errorEl = errorSlots.get(field);
+      if (valid) {
+        field.removeAttribute("aria-invalid");
+        if (errorEl) {
+          errorEl.textContent = "";
+          errorEl.hidden = true;
+        }
+        return;
+      }
+
+      field.setAttribute("aria-invalid", "true");
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+
+      if (shake && !prefersReducedMotion()) {
+        field.classList.remove("is-shaking");
+        void field.offsetWidth;
+        field.classList.add("is-shaking");
+        window.setTimeout(() => field.classList.remove("is-shaking"), 340);
+      }
+    };
+
+    let hasSubmitted = false;
+
+    const handleLiveValidation = (event) => {
+      const target = event.target;
+      if (!errorSlots.has(target)) return;
+      if (!hasSubmitted && target.getAttribute("aria-invalid") !== "true") return;
+      renderFieldState(target, validateField(target));
+    };
+
+    form.addEventListener("input", handleLiveValidation);
+    form.addEventListener("change", handleLiveValidation);
+
+    form.addEventListener(
+      "blur",
+      (event) => {
+        const target = event.target;
+        if (!errorSlots.has(target)) return;
+        if (!hasSubmitted && String(target.value ?? "").trim() === "") return;
+        renderFieldState(target, validateField(target));
+      },
+      true
+    );
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      hasSubmitted = true;
 
-      const name = sanitizeText(fields.name.value, 80);
-      const phone = sanitizeText(fields.phone.value, 24);
-      const product = sanitizeText(fields.product.value, 80);
-      const size = sanitizeText(fields.size.value, 40);
-      const parsedQty = Number.parseInt(fields.quantity.value, 10);
-      const details = sanitizeText(fields.details.value, 300);
+      const results = new Map(allFields.map((field) => [field, validateField(field)]));
+      const invalidFields = [];
 
-      clearFieldErrors(form);
+      results.forEach((result, field) => {
+        renderFieldState(field, result, { shake: !result.valid });
+        if (!result.valid) invalidFields.push(field);
+      });
 
-      const nameIsValid = name.length >= 2;
-      const phoneIsValid = isValidPhone(phone);
-      const productIsValid = isSelectOptionValue(fields.product, product);
-      const sizeIsValid = isSelectOptionValue(fields.size, size);
-      const quantityIsValid =
-        Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10;
-
-      markFieldValidity(fields.name, nameIsValid);
-      markFieldValidity(fields.phone, phoneIsValid);
-      markFieldValidity(fields.product, productIsValid);
-      markFieldValidity(fields.size, sizeIsValid);
-      markFieldValidity(fields.quantity, quantityIsValid);
-
-      if (
-        !nameIsValid ||
-        !phoneIsValid ||
-        !productIsValid ||
-        !sizeIsValid ||
-        !quantityIsValid
-      ) {
-        const errors = [];
-        if (!nameIsValid) errors.push("tu nombre (mínimo 2 caracteres)");
-        if (!phoneIsValid) {
-          errors.push(
-            `tu teléfono (entre ${MIN_PHONE_DIGITS} y ${MAX_PHONE_DIGITS} dígitos, con indicativo)`
-          );
-        }
-        if (!productIsValid) errors.push("el producto que deseas");
-        if (!sizeIsValid) errors.push("el tamaño");
-        if (!quantityIsValid) errors.push("una cantidad entre 1 y 10");
-
-        setFormStatus(`Revisa ${errors.join(", ")}.`, false);
-
-        if (!prefersReducedMotion()) {
-          [
-            [fields.name, nameIsValid],
-            [fields.phone, phoneIsValid],
-            [fields.product, productIsValid],
-            [fields.size, sizeIsValid],
-            [fields.quantity, quantityIsValid]
-          ].forEach(([field, valid]) => {
-            if (valid) return;
-            field.classList.remove("is-shaking");
-            void field.offsetWidth;
-            field.classList.add("is-shaking");
-            window.setTimeout(() => field.classList.remove("is-shaking"), 340);
-          });
-        }
-
-        if (!nameIsValid) fields.name.focus();
-        else if (!phoneIsValid) fields.phone.focus();
-        else if (!productIsValid) fields.product.focus();
-        else if (!sizeIsValid) fields.size.focus();
-        else fields.quantity.focus();
-
+      if (invalidFields.length > 0) {
+        setFormStatus(
+          "Por favor corrige los campos marcados antes de continuar.",
+          false
+        );
+        invalidFields[0].focus();
         return;
       }
 
       const message = buildOrderMessage({
-        name,
-        phone,
-        product,
-        size,
-        quantity: parsedQty,
-        details
+        name: results.get(fields.name).value,
+        phone: results.get(fields.phone).value,
+        product: results.get(fields.product).value,
+        size: results.get(fields.size).value,
+        quantity: results.get(fields.quantity).value,
+        details: results.get(fields.details).value
       });
 
-      const result = openWhatsApp(message, "form");
-      if (result.opened) {
-        setFormStatus("Preparando tu mensaje de WhatsApp…", true);
+      const { opened, url } = openWhatsApp(message, "form");
+      if (opened) {
+        setFormStatus("Pedido listo. Abriendo WhatsApp…", true, url);
       }
     });
   }
@@ -546,20 +624,25 @@
     const floating = $("#floating-whatsapp");
     if (!floating) return;
 
-    floating.addEventListener("click", (event) => {
-      // Si el número no está configurado, el toast fijo es la vía visible.
-      // El href="#pedido" queda como fallback sin JavaScript.
-      event.preventDefault();
+    const floatingMessage =
+      "¡Hola, Forno Rosso! Quisiera conocer el menú y las promociones disponibles.";
+    const url = buildWhatsAppUrl(floatingMessage);
 
-      openWhatsApp(
-        "¡Hola, Forno Rosso! Quisiera conocer el menú y las promociones disponibles.",
-        "floating"
-      );
+    if (url) {
+      floating.href = url;
+      floating.target = "_blank";
+      floating.rel = "noopener noreferrer";
+      return;
+    }
+
+    floating.addEventListener("click", (event) => {
+      event.preventDefault();
+      openWhatsApp(floatingMessage, "floating");
     });
   }
 
   /* ========================================================================
-     09. Animaciones de entrada con IntersectionObserver
+     09. Animaciones de entrada con IntersectionObserver y parallax
      ======================================================================== */
 
   function initScrollReveal() {
@@ -573,7 +656,6 @@
       });
     };
 
-    // Sin IntersectionObserver o con movimiento reducido, todo visible.
     if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
       showAll();
       return;
@@ -601,44 +683,10 @@
 
     targets.forEach((element) => observer.observe(element));
 
-    // Si el usuario activa “reducir movimiento” en caliente, se muestra todo.
-    const handleMotionChange = (event) => {
+    reducedMotion.addEventListener?.("change", (event) => {
       if (!event.matches) return;
       observer.disconnect();
       showAll();
-    };
-
-    if (typeof reducedMotion.addEventListener === "function") {
-      reducedMotion.addEventListener("change", handleMotionChange);
-    } else {
-      reducedMotion.addListener(handleMotionChange);
-    }
-  }
-
-  /* ========================================================================
-     10. Año del footer e inicialización
-     ======================================================================== */
-
-  function initFooterYear() {
-    const yearElement = $("#year");
-    if (yearElement) {
-      yearElement.textContent = String(new Date().getFullYear());
-    }
-  }
-
-  function initImageFallbacks() {
-    $$("img").forEach((img) => {
-      if (img.complete && img.naturalWidth === 0) {
-        img.classList.add("is-broken");
-        return;
-      }
-      img.addEventListener(
-        "error",
-        () => {
-          img.classList.add("is-broken");
-        },
-        { once: true }
-      );
     });
   }
 
@@ -671,11 +719,33 @@
       { passive: true }
     );
 
-    const handleMotionChange = () => update();
-    if (typeof reducedMotion.addEventListener === "function") {
-      reducedMotion.addEventListener("change", handleMotionChange);
-    } else {
-      reducedMotion.addListener(handleMotionChange);
+    reducedMotion.addEventListener?.("change", update);
+  }
+
+  /* ========================================================================
+     10. Imágenes, año del footer e inicialización
+     ======================================================================== */
+
+  function initImageFallbacks() {
+    $$("img").forEach((img) => {
+      if (img.complete && img.naturalWidth === 0) {
+        img.classList.add("is-broken");
+        return;
+      }
+      img.addEventListener(
+        "error",
+        () => {
+          img.classList.add("is-broken");
+        },
+        { once: true }
+      );
+    });
+  }
+
+  function initFooterYear() {
+    const yearElement = $("#year");
+    if (yearElement) {
+      yearElement.textContent = String(new Date().getFullYear());
     }
   }
 
